@@ -6,29 +6,30 @@
 
 ## 中文
 
-Qikou（气口）是一个基于**本地多模态 TTS 发声**与**自然呼吸节奏**的去 AI 味双 Agent 工作流。
+Qikou（气口）是一个面向人类阅读体验的听感去 AI 味双子 Agent 工作流。
 
-通过本地语音合成将平面文字转化为时间流音频，借助多模态大模型的听觉感知理解真实语流停顿与呼吸节拍，消除纯文本自回归生成中的八股句式与机械套路。
+它用“平实转述防照抄 + 双轨拟人语音盲听重述”替代机械规则替换：先把文章拆成不抄原文四字搭配的平实事实要点，再把文本合成为真实语音，让未见过原稿的子 Agent 亲耳听完语势、停顿与语气后再重新讲一遍，兼顾自然可读性与去 AI 味。
+
+> 若你的首要目标不是“写给人看”，而是极限压低腾讯朱雀等 AIGC 检测器置信度，请使用姊妹技能：[tuoke（脱壳）](https://github.com/Joffoo/tuoke)。
 
 ### 核心机制
 
 ```
-[子 Agent 1: 提取事实清单]
+[步骤 1 · 子 Agent 1: 平实事实整理]（保留第一人称，严禁照抄四字以上原话搭配）
        │
        ▼
-[音频层 TTS: 本地 SAPI 生成真实 .wav 音频]
+[步骤 2 · 双轨 TTS 发声]（优先 gemini-3.8-flash-tts，离线/无密钥自动回退 Windows SAPI）
        │
        ▼
-[子 Agent 2: 盲听重述]
- (★ 盲听隔离：仅接收音频文件与事实清单，不看原文文本)
+[步骤 3 · 子 Agent 2: 盲听重述]（仅接收 .wav 音频 + 事实要点 + 字数上限，不看原文）
        │
        ▼
-    交付成果
+    交付成段正文
 ```
 
-1. **事实提取 (Agent 1)**：依据 ASD-STE100 规范提取原子化硬核事实清单，剥离主观修辞、文学比喻与套路过渡词，严禁近义词随意轮换。
-2. **TTS 发声**：通过本地系统接口（Windows SAPI）将输入文本合成为真实 16-bit PCM WAV 音频文件。
-3. **盲听隔离重构 (Agent 2)**：子 Agent 2 处于严格盲听隔离环境，不接触原文文本。其输入仅为真实音频与事实清单，依据人类自然口语节奏重构散文。
+1. **事实整理 (Agent 1)**：抽出一份平实日常短句的事实要点清单，保留第一人称与真实因果，严禁照抄四字以上原话搭配与公文说明书腔。
+2. **双轨 TTS 发声**：优先调用 `gemini-3.8-flash-tts` 合成高拟人朗读音频；未配置 `GEMINI_API_KEY` 或调用失败时自动回退本地 Windows SAPI 兜底。
+3. **盲听隔离重述 (Agent 2)**：子 Agent 2 处于严格盲听隔离环境，不接触原文底稿。其输入仅为 `.wav` 音频、事实要点与目标字数上限 `{TARGET_CHARS}`，在保持自然中文随笔语感的同时防止注水扩写与专名复读。
 
 ### 目录结构
 
@@ -38,30 +39,27 @@ qikou/
 ├── references/
 │   └── prompt-templates.md           # 双 Agent 提示词模板
 └── scripts/
-    └── text_to_wav.py                   # Windows 本地 SAPI 音频合成脚本
+    └── text_to_wav.py                   # 双轨 TTS 音频合成脚本（Gemini / SAPI）
 ```
 
 ### 快速开始
 
 #### 1. 环境要求
-- Windows 操作系统（用于 SAPI 本地语音合成）
-- Python 3.8+
-- 安装依赖：
-  ```bash
-  pip install pywin32
-  ```
+- Python 3.10+
+- 推荐（高拟人语音轨道）：`pip install google-genai`，并设置环境变量 `GEMINI_API_KEY`（或 `GOOGLE_API_KEY`）
+- 兜底（Windows 本地 SAPI 轨道）：`pip install pywin32`
 
-#### 2. 本地音频合成
+#### 2. 合成语音
 ```bash
-# 将文本文件转换为 wav 音频
+# 默认双轨模式（优先 gemini-3.8-flash-tts，失败自动回退 Windows SAPI）
 python scripts/text_to_wav.py <input_text_path> [output_wav_path]
 
-# 或通过命令行字符串直接生成
-python scripts/text_to_wav.py "待转换的文本内容" output.wav
+# 强制指定引擎
+python scripts/text_to_wav.py <input_text_path> output.wav --engine gemini --voice Aoede
+python scripts/text_to_wav.py <input_text_path> output.wav --engine sapi
 ```
 
 #### 3. 作为 Agent Skill 使用
-将本仓库克隆至你的 Agent Skills 目录下：
 ```bash
 git clone https://github.com/Joffoo/qikou.git .agents/skills/qikou
 ```
@@ -70,63 +68,38 @@ git clone https://github.com/Joffoo/qikou.git .agents/skills/qikou
 
 ## English
 
-**Qikou** is a dual-agent de-AI writing workflow driven by **local TTS audio synthesis** and **natural speech cadence**.
+**Qikou** is a human-first, auditory-cadence de-AI writing workflow built as a dual-agent skill.
 
-By converting 2D text into temporal audio streams, Qikou leverages multimodal LLMs' auditory perception to understand natural breathing pauses and spoken rhythm, breaking free from clichéd patterns and robotic autoregressive habits.
+Instead of mechanical synonym replacement or bureaucratic stripping, Qikou pairs plain first-person fact paraphrasing (blocking 4-char verbatim phrase leakage) with dual-track TTS blind auditory reconstruction, preserving natural prose flow, breathing pauses, and authorial voice.
+
+> Looking specifically to minimize AIGC detector scores (e.g., Tencent Zhuque) without compromising for prose smoothness? See the sister skill: [tuoke](https://github.com/Joffoo/tuoke).
 
 ### Architecture
 
 ```
-[Subagent 1: Fact Extraction]
+[Subagent 1: Plain Fact Paraphrasing] (keeps 1st-person voice, blocks 4+ char verbatim copying)
        │
        ▼
-[TTS Layer: Local SAPI synthesizes .wav audio]
+[Dual-Track TTS] (prefers gemini-3.8-flash-tts; falls back to Windows SAPI)
        │
        ▼
-[Subagent 2: Blind Auditory Reconstruction]
- (★ Complete Isolation: Reads audio & fact sheet only, no raw text)
+[Subagent 2: Blind Auditory Reconstruction] (WAV audio + fact sheet + target length only)
        │
        ▼
-     Output
-```
-
-1. **Fact Extraction (Agent 1)**: Extracts an atomic, unadorned fact sheet based on ASD-STE100 principles, stripping away rhetorical flourishes and filler transitions.
-2. **TTS Audio Generation**: Synthesizes genuine 16-bit PCM WAV audio via local system speech synthesis (Windows SAPI).
-3. **Blind Auditory Reconstruction (Agent 2)**: Subagent 2 operates in strict auditory isolation with no access to raw text. Receiving only the audio file and fact sheet, it reconstructs natural prose guided by physiological breathing cadence.
-
-### Directory Structure
-
-```text
-qikou/
-├── SKILL.md                          # Full Skill specification and execution rules
-├── references/
-│   └── prompt-templates.md           # Dual-agent prompt templates
-└── scripts/
-    └── text_to_wav.py                   # Local Windows SAPI audio synthesis script
+     Output Prose
 ```
 
 ### Quick Start
 
-#### 1. Requirements
-- Windows OS (for Windows SAPI speech engine)
-- Python 3.8+
-- Install dependencies:
-  ```bash
-  pip install pywin32
-  ```
-
-#### 2. Local Audio Generation
 ```bash
-# Convert a text file into wav audio
+# Install dependencies (Gemini TTS + optional Windows SAPI fallback)
+pip install google-genai pywin32
+export GEMINI_API_KEY="your-api-key"
+
+# Generate speech WAV (auto-routes Gemini TTS -> Windows SAPI)
 python scripts/text_to_wav.py <input_text_path> [output_wav_path]
 
-# Or generate directly from text string
-python scripts/text_to_wav.py "Text content to speak" output.wav
-```
-
-#### 3. Install as an Agent Skill
-Clone into your agent's skills directory:
-```bash
+# Install as an Agent Skill
 git clone https://github.com/Joffoo/qikou.git .agents/skills/qikou
 ```
 
