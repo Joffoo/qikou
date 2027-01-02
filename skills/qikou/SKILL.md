@@ -1,6 +1,6 @@
 ---
 name: qikou
-description: "写给人看的听感去 AI 味双子 Agent 工作流（平实转述防照抄 + 双轨 TTS 盲听重述）。触发：听感去AI、语音去AI味、朗读测去AI、气口改文、qikou。不用于极限压低朱雀检测分（tuoke）、纯文本规则润色（humanizer-zh）或普通配音。"
+description: "写给人看的听感去 AI 味双子 Agent 工作流（平实转述防照抄 + 双轨 TTS 盲听重述）。触发：听感去AI、语音去AI味、朗读测去AI、气口改文、qikou。不用于纯文本规则润色（humanizer-zh）或普通配音。"
 ---
 
 # Qikou（气口）· 听觉节奏去 AI 工作流

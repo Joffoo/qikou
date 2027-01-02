@@ -1,6 +1,6 @@
 ---
 name: zhuque-detector
-description: "调用腾讯朱雀 AIGC 文本检测接口评估中文文本机器生成概率与章节分布。触发：朱雀检测、测AI率、查AIGC率、zhuque。仅负责检测打分，不负责改写去AI味（改写请用 qikou 或 tuoke）。"
+description: "调用腾讯朱雀 AIGC 文本检测接口评估中文文本机器生成概率与章节分布。触发：朱雀检测、测AI率、查AIGC率、zhuque。仅负责检测打分，不负责改写去AI味（改写请用 qikou）。"
 ---
 
 # Zhuque Detector（朱雀 AIGC 文本检测）

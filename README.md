@@ -6,12 +6,11 @@
 
 ## 中文
 
-本仓库整合了围绕中文写作“**检测 → 写给人看 → 写给检测器**”完整闭环的三个独立 Agent Skill：
+本仓库整合了围绕中文写作“**听感去 AI 味 → 朱雀验分**”的两个独立 Agent Skill：
 
 | 技能 | 定位 | 核心机制 | 规范入口 |
 | :--- | :--- | :--- | :--- |
 | **`qikou`（气口）** | 写给人看 | 平实转述防照抄（禁四字以上原话搭配） + 双轨拟人语音盲听重述 | [skills/qikou/SKILL.md](skills/qikou/SKILL.md) |
-| **`tuoke`（脱壳）** | 写给检测器 | 无 TTS 纯文本 ASD-STE100 原子剥壳 + 严格盲写重装，专攻极限压低 AI 率 | [skills/tuoke/SKILL.md](skills/tuoke/SKILL.md) |
 | **`zhuque-detector`（朱雀检测）** | 验分与定位 | 自动清洗 Markdown / Obsidian 标记、按 `##` 分章缓存检测与额度保护 | [skills/zhuque-detector/SKILL.md](skills/zhuque-detector/SKILL.md) |
 
 ### 仓库结构
@@ -29,10 +28,6 @@ qikou/
     │   │   └── setup-guide.md        # 首次初始化与 API 配置引导
     │   └── scripts/
     │       └── text_to_wav.py        # 双轨 TTS（Gemini 3.8 Flash TTS / Windows SAPI）
-    ├── tuoke/                        # 脱壳：极限过检（write for detectors）
-    │   ├── SKILL.md
-    │   └── references/
-    │       └── prompt-templates.md
     └── zhuque-detector/              # 朱雀检测：分章检测与缓存账本
         ├── SKILL.md
         ├── references/
@@ -51,12 +46,10 @@ qikou/
   - 兜底（Windows 本地 SAPI）：`pip install pywin32`
 - **`zhuque-detector`（朱雀检测）**：
   - 安装 `pip install requests`，设置 `ZHUQUE_API_KEY`
-- **`tuoke`（纯文本脱壳）**：
-  - 纯双子 Agent 协作，无额外脚本依赖
 
 ### 快速开始
 
-#### 1. 安装三个 Skill 到本地项目
+#### 1. 安装两个 Skill 到本地项目
 
 ```bash
 git clone https://github.com/Joffoo/qikou.git _tmp_qikou
@@ -81,10 +74,9 @@ python skills/zhuque-detector/scripts/verify_zhuque.py --status
 
 ## English
 
-This repository consolidates three Agent Skills forming a complete Chinese de-AI writing and verification suite:
+This repository consolidates two Agent Skills forming a human-first Chinese de-AI writing and verification suite:
 
 - **[`skills/qikou`](skills/qikou/SKILL.md)** (**Write for humans**): Plain first-person fact paraphrasing (blocking 4+ char verbatim copying) paired with dual-track TTS blind auditory reconstruction (`gemini-3.8-flash-tts` with Windows SAPI fallback).
-- **[`skills/tuoke`](skills/tuoke/SKILL.md)** (**Write for detectors**): Zero-TTS, pure-text ASD-STE100 atomic stripping + isolated blind reconstruction engineered to minimize AIGC detector confidence scores.
 - **[`skills/zhuque-detector`](skills/zhuque-detector/SKILL.md)** (**Verify scores**): Tencent Zhuque AIGC detector CLI with automatic Markdown/Obsidian stripping, per-section `##` caching, and local quota safeguards.
 
 ### Quick Start
@@ -95,7 +87,7 @@ pip install google-genai pywin32 requests
 export GEMINI_API_KEY="your-gemini-api-key"
 export ZHUQUE_API_KEY="your-zhuque-api-key"
 
-# Clone and install all three skills
+# Clone and install both skills
 git clone https://github.com/Joffoo/qikou.git _tmp_qikou
 cp -r _tmp_qikou/skills/* .agents/skills/
 rm -rf _tmp_qikou
