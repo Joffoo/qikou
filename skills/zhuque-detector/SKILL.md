@@ -11,6 +11,8 @@ description: "调用腾讯朱雀 AIGC 文本检测接口评估中文文本机器
 
 ## 一、脚本调用（在技能根目录执行）
 
+首次调用或脚本返回 `missing_api_key` 时，**必须先读取** `[references/setup-guide.md](references/setup-guide.md)` 引导用户获取并配置 `ZHUQUE_API_KEY` 环境变量（严禁硬编码写入文件），确认生效后再执行检测。
+
 内置脚本会自动清洗 YAML Frontmatter 与全部 Markdown / Obsidian 排版标记，默认按二级标题 `##` 分章检测（`<200` 字过短章节自动合并）并加权汇总整篇 AI 率，同时默认剥离多行围栏代码块：
 
 ```bash

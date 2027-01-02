@@ -47,6 +47,8 @@ description: "写给人看的听感去 AI 味双子 Agent 工作流（平实转�
 
 ## 三、执行步骤与提示词模板
 
+首次运行或未检测到 `GEMINI_API_KEY` / `GOOGLE_API_KEY` 时，先询问用户是否启用高拟人 Gemini TTS；若需要配置，**必须先读取** `[references/setup-guide.md](references/setup-guide.md)` 引导完成环境变量配置后再继续，否则直接走 Windows SAPI 兜底。
+
 开始调度子 Agent 前，**必须先读取** `[references/prompt-templates.md](references/prompt-templates.md)`，获取 `模板一 · 事实整理` 与 `模板二 · 盲听重述` 及占位符（`{TEXT}`、`{WAV_PATH}`、`{TARGET_CHARS}`、`{FACT_SHEET}`）。
 
 1. **按需梳理要点卡片**（可选）：若待改文本本身为空泛套话，先整理出一版高信息密度的事实与观点提纲形成底稿，形成含具体事实、数字与立场的底稿后进入下一步。

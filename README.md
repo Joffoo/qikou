@@ -25,7 +25,8 @@ qikou/
     ├── qikou/                        # 气口：听感去 AI 味（write for humans）
     │   ├── SKILL.md
     │   ├── references/
-    │   │   └── prompt-templates.md
+    │   │   ├── prompt-templates.md
+    │   │   └── setup-guide.md        # 首次初始化与 API 配置引导
     │   └── scripts/
     │       └── text_to_wav.py        # 双轨 TTS（Gemini 3.8 Flash TTS / Windows SAPI）
     ├── tuoke/                        # 脱壳：极限过检（write for detectors）
@@ -35,14 +36,15 @@ qikou/
     └── zhuque-detector/              # 朱雀检测：分章检测与缓存账本
         ├── SKILL.md
         ├── references/
-        │   └── api-reference.md
+        │   ├── api-reference.md
+        │   └── setup-guide.md        # 首次初始化与 API 配置引导
         └── scripts/
             └── verify_zhuque.py
 ```
 
 ### 环境配置
 
-按需安装依赖与配置环境变量（均通过环境变量读取，仓库不含任何内置密钥）：
+按需安装依赖与配置环境变量（均通过环境变量读取，仓库不含任何内置密钥；首次触发对应技能时 Agent 也会自动按需引导完成配置）：
 
 - **`qikou`（双轨语音合成）**：
   - 推荐（高拟人语音轨道）：`pip install google-genai`，设置 `GEMINI_API_KEY`（或 `GOOGLE_API_KEY`）
